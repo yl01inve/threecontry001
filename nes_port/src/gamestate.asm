@@ -4,6 +4,22 @@
     INCLUDE "hardware.asm"
     INCLUDE "inc/constants.inc"
 
+    EXPORT StartNewGame
+    EXPORT EndPlayerTurn
+    EXPORT NextMonth
+    EXPORT CheckGameOver
+    EXPORT CalcPlayerIncome
+    EXPORT CountOwnedCities
+    EXPORT DevSum
+    EXPORT GetGoldPtr
+    EXPORT SetGold
+    EXPORT CityAdjacency
+    EXPORT InitialOwner
+    EXPORT InitialTroops
+    EXPORT InitialDev
+    EXPORT InitialGold
+    EXPORT StartCity
+
 ; =============================================================================
 ; Initial game data (matching NES version)
 ; =============================================================================

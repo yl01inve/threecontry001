@@ -4,6 +4,11 @@
 
     INCLUDE "hardware.asm"
 
+    EXPORT RNGNext
+    EXPORT RNGRange
+    EXPORT RNGInit
+    EXPORT RNGSeedFromState
+
 ; =============================================================================
 ; RNGNext - Generate next random byte
 ; Returns: a = random byte (0-255)

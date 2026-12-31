@@ -4,6 +4,26 @@
 
     INCLUDE "hardware.asm"
 
+    EXPORT QueueVRAM
+    EXPORT QueueNumber
+    EXPORT LoadFrame
+    EXPORT MemCopyVRAM
+    EXPORT DrawHUD
+    EXPORT DrawFlags
+    EXPORT DrawCursorAt
+    EXPORT DrawCityDigits
+    EXPORT MoveCursor
+    EXPORT ShowMapScreen
+    EXPORT ShowCityMenuScreen
+    EXPORT ShowTargetScreen
+    EXPORT HandleMapInput
+    EXPORT HandleCityMenuInput
+    EXPORT HandleTargetInput
+    EXPORT BuildTargets
+    EXPORT SortTargets
+    EXPORT DefPower
+    EXPORT CountOwnedCities
+
 ; =============================================================================
 ; VRAM Queue for deferred BG map updates
 ; =============================================================================
@@ -287,6 +307,9 @@ DrawCursor:
 ; =============================================================================
 ; Constants
 ; =============================================================================
+    EXPORT YearDigitX, MonthDigitX, GoldDigitX, CityDigitX
+    EXPORT CityFlagX, CityFlagY, CityCursorX, CityCursorY
+
 YearDigitX:  DB 0, 1, 2
 MonthDigitX: DB 5, 6
 GoldDigitX:  DB 11, 12, 13, 14
@@ -301,4 +324,3 @@ CityCursorX:
     DB 1, 7, 13, 2, 9, 4, 11, 15
 CityCursorY:
     DB 2, 2, 3, 5, 6, 8, 9, 11
-

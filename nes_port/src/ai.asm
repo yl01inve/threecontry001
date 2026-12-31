@@ -5,6 +5,11 @@
 
     SECTION "ai_Code", ROM0
 
+    EXPORT AIPhase
+    EXPORT CalcAIIncome
+    EXPORT AIFindBestAttack
+    EXPORT AIFindWeakestCity
+
 ; =============================================================================
 ; AIPhase - Process AI turns for all non-player rulers
 ; =============================================================================
@@ -34,8 +39,3 @@ AIFindWeakestCity:
     ld [wAIBestSrc], a
     ret
 
-wAICurrentRuler::  DS 1
-wAIBestSrc::       DS 1
-wAIBestDst::       DS 1
-wAIBestMargin::    DS 2
-wAIBestTroops::    DS 2

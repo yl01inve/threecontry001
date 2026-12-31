@@ -1,0 +1,393 @@
+SUMMARY:
+	ROM0: 3259 bytes used / 13125 free
+	ROMX: 255200 bytes used / 88864 free in 21 banks
+	WRAM0: 178 bytes used / 3918 free
+	HRAM: 7 bytes used / 120 free
+
+ROM0 bank #0:
+	SECTION: $0000-$0010 ($0011 bytes) ["ai_Code"]
+	         $0000 = AIPhase
+	         $0001 = CalcAIIncome
+	         $0002 = AIFindBestAttack
+	         $000b = AIFindWeakestCity
+	EMPTY: $0011-$003f ($002f bytes)
+	SECTION: $0040-$00f9 ($00ba bytes) ["VBlank"]
+	         $0040 = VBlankHandler
+	         $0048 = ReadInput
+	         $0079 = UpdateGameState
+	         $00c8 = UpdateTitle
+	         $00c9 = UpdateMenu
+	         $00ca = UpdateHelp
+	         $00cb = UpdateDifficulty
+	         $00cc = UpdateQuiz
+	         $00cd = UpdateResult
+	         $00ce = UpdateMap
+	         $00cf = UpdateCityMenu
+	         $00d0 = UpdateTarget
+	         $00d1 = UpdateBattleWin
+	         $00d2 = UpdateBattleLose
+	         $00d3 = UpdateNoGold
+	         $00d4 = UpdateNoTarget
+	         $00d5 = UpdateVictory
+	         $00d6 = UpdateDefeat
+	         $00d7 = CommitVRAMQueue
+	         $00de = CommitVRAMQueue.wait_ly
+	         $00ee = CommitVRAMQueue.queue_loop
+	EMPTY: $00fa-$00ff ($0006 bytes)
+	SECTION: $0100-$0140 ($0041 bytes) ["Header"]
+	EMPTY: $0141-$014f ($000f bytes)
+	SECTION: $0150-$0207 ($00b8 bytes) ["Start"]
+	         $0150 = Start
+	         $016d = MainLoop
+	         $0188 = InitHardware
+	         $01cf = MemSet
+	         $01d6 = LoadReservedTiles
+	         $01e3 = MemCopy
+	         $01ec = InitGame
+	SECTION: $0208-$045b ($0254 bytes) ["map_Code"]
+	         $0208 = CityMapX
+	         $0210 = CityMapY
+	         $0218 = ShowMapScreen
+	         $0243 = DrawCursorAt
+	         $025b = MoveCursor
+	         $0279 = MoveCursor.first
+	         $027e = HandleMapInput
+	         $0294 = HandleMapInput.left
+	         $029a = HandleMapInput.left_loop
+	         $029f = HandleMapInput.left_check
+	         $02b3 = HandleMapInput.right
+	         $02b9 = HandleMapInput.right_loop
+	         $02c1 = HandleMapInput.right_check
+	         $02d5 = HandleMapInput.enter_city
+	         $02e5 = HandleMapInput.end_turn
+	         $02f8 = HandleMapInput.victory
+	         $02fe = HandleMapInput.continue
+	         $0302 = ShowCityMenuScreen
+	         $0314 = HandleCityMenuInput
+	         $032b = HandleCityMenuInput.up
+	         $0338 = HandleCityMenuInput.down
+	         $0345 = HandleCityMenuInput.select
+	         $0365 = HandleCityMenuInput.recruit
+	         $039b = HandleCityMenuInput.ok
+	         $03b7 = HandleCityMenuInput.develop
+	         $03b8 = HandleCityMenuInput.no_gold
+	         $03be = HandleCityMenuInput.no_target
+	         $03c4 = HandleCityMenuInput.cancel
+	         $03cd = BuildTargets
+	         $03e4 = BuildTargets.loop
+	         $03ea = BuildTargets.shift_loop
+	         $03ee = BuildTargets.check_bit
+	         $0400 = BuildTargets.next2
+	         $0402 = BuildTargets.next
+	         $0410 = SortTargets
+	         $0416 = SortTargets.outer
+	         $041b = SortTargets.inner
+	         $0430 = SortTargets.no_swap
+	         $043a = DefPower
+	SECTION: $045c-$067c ($0221 bytes) ["text_Code"]
+	         $045c = DrawText
+	         $045e = DrawText.char_loop
+	         $046a = DrawText.ascii
+	         $047a = DrawText.done
+	         $047d = DrawNumber
+	         $047e = StrTitle
+	         $0491 = StrPressStart
+	         $049d = StrStartGame
+	         $04aa = StrHelp
+	         $04b7 = StrHelpText
+	         $04cf = StrHelpText2
+	         $04e2 = StrHelpText3
+	         $04f5 = StrHelpText4
+	         $0508 = StrHelpText5
+	         $0519 = StrDiffEasy
+	         $0520 = StrDiffNormal
+	         $0527 = StrDiffHard
+	         $052e = StrQuiz1
+	         $0549 = StrQuiz1A
+	         $0556 = StrQuiz1B
+	         $0563 = StrQuiz2
+	         $057e = StrQuiz2A
+	         $058e = StrQuiz2B
+	         $059b = StrQuiz3
+	         $05b3 = StrQuiz3A
+	         $05c0 = StrQuiz3B
+	         $05cd = StrRecommend
+	         $05db = StrLiuBei
+	         $05e2 = StrCaoCao
+	         $05e9 = StrSunQuan
+	         $05f0 = StrRecruit
+	         $05f7 = StrDevelop
+	         $05fe = StrAttack
+	         $0605 = StrNoGold
+	         $0613 = StrNoTarget
+	         $0627 = StrBattleWin
+	         $0635 = StrBattleLose
+	         $0643 = StrVictory
+	         $0651 = StrDefeat
+	         $065f = StrYear
+	         $0663 = StrMonth
+	         $0667 = StrGold
+	         $066b = StrCities
+	         $066f = StrTroops
+	         $0676 = StrDev
+	SECTION: $067d-$0819 ($019d bytes) ["gamestate_Code"]
+	         $067d = CityAdjacency
+	         $0685 = InitialOwner
+	         $068d = InitialTroops
+	         $069d = InitialDev
+	         $06a5 = InitialGold
+	         $06ab = StartCity
+	         $06ae = StartNewGame
+	         $06fa = StartNewGame.normal
+	         $06fc = StartNewGame.easy
+	         $070b = StartNewGame.hard
+	         $071e = StartNewGame.set_date
+	         $074a = EndPlayerTurn
+	         $076b = EndPlayerTurn.find_loop
+	         $0773 = EndPlayerTurn.found
+	         $0779 = EndPlayerTurn.check_win
+	         $077d = NextMonth
+	         $0791 = NextMonth.no_year
+	         $0795 = CheckGameOver
+	         $07a4 = CheckGameOver.victory
+	         $07a7 = CheckGameOver.defeat
+	         $07aa = CalcPlayerIncome
+	         $07e6 = DevSum
+	         $07f3 = DevSum.loop
+	         $07fb = DevSum.next
+	         $0803 = GetGoldPtr
+	         $0810 = SetGold
+	SECTION: $081a-$095b ($0142 bytes) ["vram_Code"]
+	         $081a = QueueVRAM
+	         $084b = QueueNumber
+	         $0859 = QueueNumber.div10_loop
+	         $085a = LoadFrame
+	         $0890 = MemCopyVRAM
+	         $089f = DrawHUD
+	         $08ec = CountOwnedCities
+	         $08f6 = CountOwnedCities.loop
+	         $08fb = CountOwnedCities.next
+	         $0902 = QueueNumberBCD
+	         $0903 = DrawFlags
+	         $090e = DrawFlags.loop
+	         $0924 = DrawCursor
+	         $0932 = YearDigitX
+	         $0935 = MonthDigitX
+	         $0937 = GoldDigitX
+	         $093b = CityDigitX
+	         $093c = CityFlagX
+	         $0944 = CityFlagY
+	         $094c = CityCursorX
+	         $0954 = CityCursorY
+	SECTION: $095c-$0a63 ($0108 bytes) ["FrameTable"]
+	         $095c = FrameTable
+	SECTION: $0a64-$0b56 ($00f3 bytes) ["city_Code"]
+	         $0a64 = DrawCityDigits
+	         $0a8e = CityTroopX
+	         $0a92 = CityDevX
+	         $0a95 = QueueNumberBCD
+	         $0a9c = ShowTargetScreen
+	         $0ac3 = HandleTargetInput
+	         $0ae1 = HandleTargetInput.prev_target
+	         $0aef = HandleTargetInput.wrap_prev
+	         $0af3 = HandleTargetInput.update
+	         $0afa = HandleTargetInput.next_target
+	         $0b06 = HandleTargetInput.no_wrap
+	         $0b0d = HandleTargetInput.confirm
+	         $0b44 = HandleTargetInput.lose
+	         $0b4a = HandleTargetInput.cancel
+	         $0b53 = ResultDigitX
+	SECTION: $0b57-$0c0e ($00b8 bytes) ["MemoryCode"]
+	         $0b57 = SetROMBank
+	         $0b64 = SetROMBankHL
+	         $0b6f = SetRAMBank
+	         $0b73 = EnableSRAM
+	         $0b79 = DisableSRAM
+	         $0b7e = SaveGame
+	         $0bac = LoadGame
+	         $0be3 = LoadGame.invalid
+	         $0be8 = MemCompare
+	         $0bf3 = CalcChecksum
+	         $0bf9 = CalcChecksumBlock
+	         $0bfd = CalcChecksumBlock.loop
+	         $0c0b = SAVE_SIGNATURE
+	SECTION: $0c0f-$0c98 ($008a bytes) ["BattleCode"]
+	         $0c0f = ResolveBattle
+	         $0c62 = ResolveBattle.ai_attacker
+	         $0c66 = ResolveBattle.calc_result
+	         $0c7c = ResolveBattle.attacker_wins
+	         $0c82 = ResolveBattle.defender_wins
+	         $0c87 = Mul8x8
+	         $0c8d = Mul8x8.mul_loop
+	         $0c91 = Mul8x8.no_add
+	SECTION: $0c99-$0cfe ($0066 bytes) ["rng_Code"]
+	         $0c99 = RNGNext
+	         $0ccc = RNGRange
+	         $0cd6 = RNGRange.mod_loop
+	         $0cdd = RNGInit
+	         $0ce6 = RNGSeedFromState
+	EMPTY: $0cff-$3fff ($3301 bytes)
+	TOTAL EMPTY: $3345 bytes
+
+ROMX bank #1:
+	EMPTY
+
+ROMX bank #2:
+	SECTION: $4000-$41af ($01b0 bytes) ["ReservedTiles"]
+	         $4000 = ReservedTiles
+	         $41b0 = ReservedTilesEnd
+	EMPTY: $41b0-$7fff ($3e50 bytes)
+	TOTAL EMPTY: $3e50 bytes
+
+ROMX bank #3:
+	SECTION: $4000-$432f ($0330 bytes) ["FontTiles"]
+	         $4000 = FontTiles
+	         $4330 = FontTilesEnd
+	EMPTY: $4330-$7fff ($3cd0 bytes)
+	TOTAL EMPTY: $3cd0 bytes
+
+ROMX bank #4:
+	SECTION: $4000-$5fff ($2000 bytes) ["MapTiles"]
+	         $4000 = MapTiles
+	         $6000 = MapTilesEnd
+	EMPTY: $6000-$7fff ($2000 bytes)
+	TOTAL EMPTY: $2000 bytes
+
+ROMX bank #5:
+	SECTION: $4000-$5fff ($2000 bytes) ["UITiles"]
+	         $4000 = UITiles
+	         $6000 = UITilesEnd
+	EMPTY: $6000-$7fff ($2000 bytes)
+	TOTAL EMPTY: $2000 bytes
+
+ROMX bank #6:
+	SECTION: $4000-$5fff ($2000 bytes) ["PortraitTiles"]
+	         $4000 = PortraitTiles
+	         $6000 = PortraitTilesEnd
+	EMPTY: $6000-$7fff ($2000 bytes)
+	TOTAL EMPTY: $2000 bytes
+
+ROMX bank #7:
+	SECTION: $4000-$7fff ($4000 bytes) ["BattleTiles"]
+	         $4000 = BattleTiles
+	         $8000 = BattleTilesEnd
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #8:
+	EMPTY
+
+ROMX bank #9:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank8"]
+	         $4000 = FrameDataBank8
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #10:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank9"]
+	         $4000 = FrameDataBank9
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #11:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank10"]
+	         $4000 = FrameDataBank10
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #12:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank11"]
+	         $4000 = FrameDataBank11
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #13:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank12"]
+	         $4000 = FrameDataBank12
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #14:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank13"]
+	         $4000 = FrameDataBank13
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #15:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank14"]
+	         $4000 = FrameDataBank14
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #16:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank15"]
+	         $4000 = FrameDataBank15
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #17:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank16"]
+	         $4000 = FrameDataBank16
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #18:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank17"]
+	         $4000 = FrameDataBank17
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #19:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank18"]
+	         $4000 = FrameDataBank18
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #20:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank19"]
+	         $4000 = FrameDataBank19
+	TOTAL EMPTY: $0000 bytes
+
+ROMX bank #21:
+	SECTION: $4000-$7fff ($4000 bytes) ["FrameDataBank20"]
+	         $4000 = FrameDataBank20
+	TOTAL EMPTY: $0000 bytes
+
+WRAM0 bank #0:
+	SECTION: $c000-$c0b1 ($00b2 bytes) ["WRAM_Vars"]
+	         $c000 = wGameState
+	         $c001 = wSubState
+	         $c002 = wFrameCounter
+	         $c003 = wRuler
+	         $c004 = wDifficulty
+	         $c005 = wYear
+	         $c007 = wMonth
+	         $c008 = wCityOwner
+	         $c010 = wCityTroops
+	         $c020 = wCityDev
+	         $c028 = wGold
+	         $c02e = wSelCity
+	         $c02f = wCursorCity
+	         $c030 = wMenuSel
+	         $c031 = wBattleSrc
+	         $c032 = wBattleDst
+	         $c033 = wBattleAttacker
+	         $c034 = wLastRemaining
+	         $c036 = wBattleWin
+	         $c037 = wAutoMode
+	         $c038 = wRNGState
+	         $c03a = wPrevKeys
+	         $c03b = wCurrKeys
+	         $c03c = wPressedKeys
+	         $c03d = wVQueueSize
+	         $c03e = wVQueueAddr
+	         $c07e = wVQueueTile
+	         $c09e = wChecksum
+	         $c0a0 = wTargetList
+	         $c0a8 = wTargetCount
+	         $c0a9 = wTargetIdx
+	         $c0aa = wTargetCity
+	         $c0ab = wAICurrentRuler
+	         $c0ac = wAIBestSrc
+	         $c0ad = wAIBestDst
+	         $c0ae = wAIBestMargin
+	         $c0b0 = wAIBestTroops
+	EMPTY: $c0b2-$cfff ($0f4e bytes)
+	TOTAL EMPTY: $0f4e bytes
+
+HRAM bank #0:
+	SECTION: $ff80-$ff86 ($0007 bytes) ["HRAM_Vars"]
+	         $ff80 = hVBlankFlag
+	         $ff81 = hFrameCount
+	         $ff82 = hLY
+	         $ff83 = hTemp
+	EMPTY: $ff87-$fffe ($0078 bytes)
+	TOTAL EMPTY: $0078 bytes

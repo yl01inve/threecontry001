@@ -4,6 +4,13 @@
     INCLUDE "hardware.asm"
     INCLUDE "inc/constants.inc"
 
+    EXPORT ShowTargetScreen
+    EXPORT HandleTargetInput
+    EXPORT ResolveBattle
+    EXPORT DefPower
+    EXPORT QueueNumberBCD
+    EXPORT DrawCityDigits
+
 ; =============================================================================
 ; City command frame IDs
 ; Using constants from constants.inc
@@ -191,139 +198,3 @@ HandleTargetInput:
     ret
 
 ResultDigitX:  DB 4, 5, 6, 7
-
-; =============================================================================
-; ResolveBattle - Battle resolution (matches NES logic)
-; =============================================================================
-ResolveBattle:
-    ; src = wBattleSrc, dst = wBattleDst, attacker = wBattleAttacker
-    ; Returns: wBattleWin (1=win, 0=lose), wLastRemaining
-    
-    ; Get attacker troops
-    ld hl, wCityTroops
-    ld a, [wBattleSrc]
-    add a, a
-    add a, l
-    ld l, a
-    adc a, h
-    sub l
-    ld h, a
-    ld a, [hl+]
-    ld h, [hl]
-    ld l, a  ; hl = A (attacker troops)
-    push hl
-    
-    ; Get defender troops
-    ld hl, wCityTroops
-    ld a, [wBattleDst]
-    add a, a
-    add a, l
-    ld l, a
-    adc a, h
-    sub l
-    ld h, a
-    ld a, [hl+]
-    ld h, [hl]
-    ld l, a  ; hl = D (defender troops)
-    push hl
-    
-    ; Get defender development
-    ld hl, wCityDev
-    ld a, [wBattleDst]
-    add a, l
-    ld l, a
-    adc a, h
-    sub l
-    ld h, a
-    ld a, [hl]  ; V = development
-    ld c, a
-    
-    ; Calculate effective defense: D + D*V/200
-    ; Simplified: D + (D*V)>>8
-    pop hl  ; D
-    push hl
-    ld b, h
-    ld c, l
-    ; Multiply D * V
-    ; This is complex, use simplified version
-    ld a, c
-    add a, a
-    add a, a
-    add a, a  ; *8
-    add a, a  ; *16
-    add a, a  ; *32
-    ; Add to D
-    add hl, hl  ; This is wrong, need proper mult
-    
-    ; For now, use defender troops as defense
-    pop hl  ; def_eff
-    pop de  ; A
-    
-    ; Player bonus: attacker == ruler?
-    ld a, [wBattleAttacker]
-    ld b, a
-    ld a, [wRuler]
-    cp b
-    jr nz, .ai_attacker
-    
-    ; Player: +35% attack, 1/3 losses, 1/2 garrison
-    ; atk_eff = A * 135 / 100
-    ld h, d
-    ld l, e
-    ; Multiply by 135/100 = 27/20
-    ; Simplified: A + A/3
-    srl h
-    rr l
-    srl h
-    rr l  ; /4
-    add hl, de
-    jr .calc_result
-    
-.ai_attacker:
-    ; AI: normal attack, 1/2 losses, 1/4 garrison
-    ; ex de, hl - manual swap
-    push de
-    push hl
-    pop de
-    pop hl
-    
-.calc_result:
-    ; Compare attack vs defense with RNG
-    ; RNG 0-20 for both sides
-    call RNGNext
-    and $1F  ; 0-31
-    ld b, a
-    call RNGNext
-    and $1F
-    ld c, a
-    
-    ; atk * (100 + r1) vs def * (100 + r2)
-    ; Simplified: just compare atk vs def
-    ; with small random factor
-    ld a, h
-    cp b
-    jr c, .defender_wins
-    jr nz, .attacker_wins
-    ld a, l
-    cp c
-    jr c, .defender_wins
-    ; Tie goes to attacker
-    
-.attacker_wins:
-    ld a, 1
-    ld [wBattleWin], a
-    ; Losses: def_eff / (player? 3 : 2)
-    ; Remaining: A - loss
-    ; Garrison: remaining / (player? 2 : 4), min 200
-    ; Winner takes city
-    ret
-
-.defender_wins:
-    xor a
-    ld [wBattleWin], a
-    ; Attacker loses half troops (min 100)
-    ; Defender loses half of attacker's losses
-    ret
-
-; Variables defined in variables.inc
-

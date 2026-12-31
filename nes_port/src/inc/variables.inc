@@ -1,6 +1,20 @@
 ; variables.inc - WRAM and HRAM variable definitions
 ; Include ONLY in main.asm
 
+    EXPORT wGameState, wSubState, wFrameCounter
+    EXPORT wRuler, wDifficulty, wYear, wMonth
+    EXPORT wCityOwner, wCityTroops, wCityDev
+    EXPORT wGold
+    EXPORT wSelCity, wCursorCity, wMenuSel
+    EXPORT wBattleSrc, wBattleDst, wBattleAttacker, wLastRemaining, wBattleWin
+    EXPORT wAutoMode
+    EXPORT wRNGState
+    EXPORT wPrevKeys, wCurrKeys, wPressedKeys
+    EXPORT wVQueueSize, wVQueueAddr, wVQueueTile
+    EXPORT wChecksum
+    EXPORT wTargetList, wTargetCount, wTargetIdx, wTargetCity
+    EXPORT wAICurrentRuler, wAIBestSrc, wAIBestDst, wAIBestMargin, wAIBestTroops
+
 ; =============================================================================
 ; WRAM Variables (Game State)
 ; =============================================================================
@@ -36,6 +50,7 @@ wBattleSrc::    DS 1
 wBattleDst::    DS 1
 wBattleAttacker:: DS 1
 wLastRemaining:: DS 2
+wBattleWin::    DS 1
 
 ; AI
 wAutoMode::     DS 1
@@ -55,6 +70,19 @@ wVQueueTile::   DS 32
 
 ; Save data
 wChecksum::     DS 2
+
+; AI target finding
+wTargetList::   DS 8
+wTargetCount::  DS 1
+wTargetIdx::    DS 1
+wTargetCity::   DS 1
+
+; AI variables
+wAICurrentRuler::  DS 1
+wAIBestSrc::       DS 1
+wAIBestDst::       DS 1
+wAIBestMargin::    DS 2
+wAIBestTroops::    DS 2
 
 ; =============================================================================
 ; HRAM Variables (Fast access)

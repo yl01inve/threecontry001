@@ -2,7 +2,23 @@
 ; Port of NES z___game_164.nes (Three Kingdoms strategy game)
 
     INCLUDE "hardware.asm"
-    INCLUDE "inc/variables.inc"
+    INCLUDE "variables.asm"
+
+    EXPORT ReservedTiles
+    EXPORT MemCopy
+    EXPORT LoadReservedTiles
+    EXPORT MemSet
+    EXPORT InitHardware
+    EXPORT InitGame
+    EXPORT Start
+    EXPORT MainLoop
+    EXPORT VBlankHandler
+    EXPORT ReadInput
+    EXPORT UpdateGameState
+    EXPORT CommitVRAMQueue
+    EXPORT HandleMapInput
+    EXPORT HandleCityMenuInput
+    EXPORT HandleTargetInput
 
     SECTION "Header", ROM0[$100]
     nop

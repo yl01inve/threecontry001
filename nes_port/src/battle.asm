@@ -4,6 +4,9 @@
 
     SECTION "BattleCode", ROM0
 
+    EXPORT ResolveBattle
+    EXPORT Mul8x8
+
 ; =============================================================================
 ; ResolveBattle - Battle resolution (matches NES logic)
 ; wBattleSrc = attacker city, wBattleDst = defender city

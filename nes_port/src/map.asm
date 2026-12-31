@@ -4,6 +4,36 @@
     INCLUDE "hardware.asm"
     INCLUDE "inc/constants.inc"
 
+    EXPORT CityAdjacency
+    EXPORT InitialOwner
+    EXPORT InitialTroops
+    EXPORT InitialDev
+    EXPORT InitialGold
+    EXPORT StartCity
+    EXPORT CityMapX
+    EXPORT CityMapY
+    EXPORT CityCursorX
+    EXPORT CityCursorY
+    EXPORT CityFlagX
+    EXPORT CityFlagY
+    EXPORT ShowMapScreen
+    EXPORT DrawCursorAt
+    EXPORT MoveCursor
+    EXPORT HandleMapInput
+    EXPORT ShowCityMenuScreen
+    EXPORT HandleCityMenuInput
+    EXPORT BuildTargets
+    EXPORT SortTargets
+    EXPORT DefPower
+    EXPORT GetGoldPtr
+    EXPORT SetGold
+    EXPORT EndPlayerTurn
+    EXPORT wTargetList, wTargetCount, wTargetIdx, wTargetCity
+    EXPORT CityTroopX, CityDevX
+    EXPORT ResultDigitX
+    EXPORT YearDigitX, MonthDigitX, GoldDigitX, CityDigitX
+    EXPORT BOTTOM_ROW
+
 ; =============================================================================
 ; Map frame IDs (matching NES version)
 ; Base + city*4 + owner
@@ -236,7 +266,7 @@ HandleCityMenuInput:
     
     ; B - cancel
     bit 1, a
-    jr nz, .cancel
+    jp nz, .cancel
     
     ret
 

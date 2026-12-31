@@ -2,6 +2,17 @@
 
     INCLUDE "hardware.asm"
 
+    EXPORT SetROMBank
+    EXPORT SetROMBankHL
+    EXPORT SetRAMBank
+    EXPORT EnableSRAM
+    EXPORT DisableSRAM
+    EXPORT SaveGame
+    EXPORT LoadGame
+    EXPORT MemCopy
+    EXPORT MemCompare
+    EXPORT CalcChecksum
+
     SECTION "MemoryCode", ROM0
 
 ; =============================================================================

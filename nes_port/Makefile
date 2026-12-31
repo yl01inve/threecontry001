@@ -29,22 +29,21 @@ OBJS := $(patsubst src/%.asm,$(OBJDIR)/%.o,$(SRCS))
 
 # Graphics assets (generated from NES CHR)
 GFX_DIR := graphics/gb_tiles
-GFX_SRCS := \
-	$(GFX_DIR)/map_tiles.png \
-	$(GFX_DIR)/ui_tiles.png \
-	$(GFX_DIR)/portraits.png \
-	$(GFX_DIR)/battle.png
+GFX_2BPP := \
+	$(GFX_DIR)/font.2bpp \
+	$(GFX_DIR)/map_tiles.2bpp \
+	$(GFX_DIR)/ui_tiles.2bpp \
+	$(GFX_DIR)/portraits.2bpp \
+	$(GFX_DIR)/battle.2bpp
 
-GFX_OBJS := $(patsubst $(GFX_DIR)/%.png,$(OBJDIR)/gfx_%.o,$(GFX_SRCS))
-
-# All objects
-ALL_OBJS := $(OBJS) $(GFX_OBJS)
+# All objects (no graphics objects needed - using INCBIN)
+ALL_OBJS := $(OBJS)
 
 # Default target
 all: gfx $(BINDIR)/$(ROM)
 
 # Generate graphics first
-gfx: $(GFX_SRCS)
+gfx: $(GFX_2BPP)
 
 # Link ROM
 $(BINDIR)/$(ROM): $(ALL_OBJS) | $(BINDIR)
@@ -55,26 +54,23 @@ $(BINDIR)/$(ROM): $(ALL_OBJS) | $(BINDIR)
 $(OBJDIR)/%.o: src/%.asm | $(OBJDIR)
 	$(RGBASM) -i src/ -o $@ $<
 
-# Convert graphics
-$(OBJDIR)/gfx_%.o: $(GFX_DIR)/%.png | $(OBJDIR)
-	$(RGBGFX) -o $@ $<
-
 $(OBJDIR) $(BINDIR):
 	mkdir -p $@
 
-# Generate graphics from NES CHR
-gfx: $(GFX_SRCS)
-
-$(GFX_DIR)/map_tiles.png: tools/gen_map_tiles.py
+# Generate graphics from NES CHR (2bpp format for INCBIN)
+$(GFX_DIR)/font.2bpp: tools/gen_font_2bpp.py
 	python3 $<
 
-$(GFX_DIR)/ui_tiles.png: tools/gen_ui_tiles.py
+$(GFX_DIR)/map_tiles.2bpp: tools/gen_map_tiles_2bpp.py
 	python3 $<
 
-$(GFX_DIR)/portraits.png: tools/gen_portraits.py
+$(GFX_DIR)/ui_tiles.2bpp: tools/gen_ui_tiles_2bpp.py
 	python3 $<
 
-$(GFX_DIR)/battle.png: tools/gen_battle.py
+$(GFX_DIR)/portraits.2bpp: tools/gen_portraits_2bpp.py
+	python3 $<
+
+$(GFX_DIR)/battle.2bpp: tools/gen_battle_2bpp.py
 	python3 $<
 
 # Clean
