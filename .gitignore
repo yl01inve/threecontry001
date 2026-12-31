@@ -1,0 +1,10 @@
+# build intermediates (regenerable with gameboy/tools/build_gb.py)
+gameboy/build/
+# python caches
+__pycache__/
+*.pyc
+# verification failure dumps
+verify/gb/_FAIL_*.png
+# editors / OS
+.DS_Store
+*.swp

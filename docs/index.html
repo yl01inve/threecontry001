@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>三國志 GAME BOY DEMO — threecontry001</title>
+<meta name="description" content="三國志 風格 Game Boy (DMG) 自製策略遊戲 DEMO：三題英雄測驗選主公、徵兵／開發／出征、AI 群雄爭霸。使用 GBDK-2020 與 WasmBoy 線上遊玩。">
+<meta property="og:title" content="三國志 GAME BOY DEMO — threecontry001">
+<meta property="og:description" content="Game Boy (DMG 160×144 四色) 自製三國策略 DEMO：選主公、經營城池、統一天下。">
+<meta property="og:image" content="cover.png">
+<style>
+  :root{
+    --bg:#0b1210; --panel:#12201a; --panel2:#182b23; --line:rgba(255,255,255,.10);
+    --text:#eef7f0; --muted:#93ad9f; --accent:#9fe870; --accent2:#ffcf5c; --ok:#59d6a4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--text);background:
+    radial-gradient(1100px 600px at 85% -10%, rgba(159,232,112,.16), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(255,207,92,.09), transparent 55%),
+    var(--bg);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;}
+  header{max-width:960px;margin:0 auto;padding:26px 18px 6px}
+  .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--accent2);font-weight:700;margin-bottom:8px}
+  h1{margin:0;font-size:clamp(22px,3.4vw,38px);line-height:1.2}
+  h1 span{background:linear-gradient(90deg,#d6ffb0,#9fe870 45%,#ffcf5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);margin:8px 0 0;font-size:14px;line-height:1.7}
+  main{max-width:960px;margin:0 auto;padding:14px 18px 40px}
+  .stage{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:16px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .screenwrap{position:relative;width:100%;max-width:640px;aspect-ratio:160/144;background:#08120c;border-radius:10px;
+    overflow:hidden;border:1px solid var(--line);margin:0 auto}
+  canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+  .statusline{margin-top:10px;font-size:12px;color:#cfe8d6;font-variant-numeric:tabular-nums;text-align:center}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+  button{appearance:none;cursor:pointer;border:1px solid var(--line);background:#22392f;color:var(--text);
+    padding:9px 14px;border-radius:10px;font-size:14px;font-weight:600;transition:.15s}
+  button:hover{background:#2c493c;border-color:var(--accent)}
+  button.on{background:var(--accent);color:#0b1210;border-color:var(--accent)}
+  .help{color:var(--muted);font-size:13px;line-height:1.85;margin-top:14px}
+  .help kbd{background:#22392f;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;
+    padding:1px 7px;font-family:inherit;font-size:12px;color:var(--text)}
+  .help b{color:var(--text)}
+  .pads{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:6px;
+    margin:14px auto 0;width:max-content;touch-action:none;user-select:none;-webkit-user-select:none}
+  .pads button{font-size:18px;padding:0;border-radius:14px;opacity:.94;touch-action:none}
+  .pads .sp{visibility:hidden}
+  .pads .a{background:#3d6b3a;border-color:#5d9557}
+  .pads .b{background:#7c3a3a;border-color:#a24b4b}
+  .pads .s{background:#5a4b3a;border-color:#8a7452;font-size:12px}
+  .pads .st{grid-column:2;font-size:12px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:16px;padding:14px 16px}
+  .card h2{margin:0 0 8px;font-size:15px;color:var(--accent)}
+  .card .help{margin-top:0}
+  .shots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .shots img{width:100%;image-rendering:pixelated;border-radius:8px;border:1px solid var(--line);background:#08120c}
+  .logline{margin-top:12px;color:#9fb0d8;font-size:12px;min-height:1.2em;text-align:center}
+  footer{max-width:960px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:12px;line-height:1.8}
+  a{color:var(--accent)}
+  @media (max-width:720px){ .cols{grid-template-columns:1fr} .shots{grid-template-columns:repeat(2,1fr)} }
+  @media (hover:hover) and (pointer:fine){.pads{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">GAME BOY DMG · 160×144 · 4 色 · GBDK-2020 + WasmBoy</div>
+  <h1><span>三國志 GAME BOY DEMO</span></h1>
+  <p class="sub">以經典三國題材自製的 Game Boy 策略遊戲 DEMO（<code>threecontry001.gb</code>，MBC5 512 KB）。
+  三題英雄測驗決定你的主公（劉備／曹操／孫權），在地圖上<b>徵兵</b>、<b>開發</b>、<b>出征</b>，與 AI 群雄爭霸，目標是攻下全部八座城池、<b>統一天下</b>。
+  開機預設<b>手動操作</b>；按 <b>SELECT</b>（或下方按鈕）可切換 CPU 自動演示，自動演示使用孫權（中級）一路打到統一畫面。</p>
+</header>
+<main>
+  <div class="stage">
+    <div class="screenwrap" id="wrapGb">
+      <canvas id="canvasGb" width="160" height="144"></canvas>
+    </div>
+    <div class="statusline" id="statusGb">載入中…</div>
+    <div class="bar">
+      <button id="btnReset">重新開始</button>
+      <button id="btnAuto">CPU 自動演示：關</button>
+      <button id="btnSave">存檔</button>
+      <button id="btnLoad">讀檔</button>
+      <button id="btnFull">全螢幕</button>
+    </div>
+    <div class="pads" id="pads">
+      <button class="sp"></button><button data-k="up">▲</button><button class="sp"></button>
+      <button data-k="left">◀</button><button class="s" data-k="select">SEL</button><button data-k="right">▶</button>
+      <button class="b" data-k="b">B</button><button data-k="down">▼</button><button class="a" data-k="a">A</button>
+      <button class="s st" data-k="start">START</button>
+    </div>
+    <div class="logline" id="log"></div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h2>操作方式</h2>
+      <div class="help">
+        <b>鍵盤</b>：<kbd>方向鍵</kbd> 移動／選擇 &nbsp; <kbd>X</kbd>=A 確認 &nbsp; <kbd>Z</kbd>=B 取消 &nbsp;
+        <kbd>Enter</kbd>=START 結束回合 &nbsp; <kbd>Shift</kbd>=SELECT 自動演示。<br>
+        <b>手把</b>：方向鍵／左搖桿移動，A 鈕確認、B 鈕取消，START 結束回合，SELECT 切換自動演示（支援標準 Gamepad）。<br>
+        <b>手機</b>：使用畫面下方虛擬按鍵。<br>
+        在標題或遊戲中按任一鍵即可從自動演示接手；再按 SELECT 可再度開啟。
+      </div>
+    </div>
+    <div class="card">
+      <h2>遊戲流程</h2>
+      <div class="help">
+        1. 標題 → <b>新遊戲</b> → 選擇難度（初級／中級／上級）。<br>
+        2. 三題<b>英雄性格測驗</b>，依你的選擇推薦主公（劉備／曹操／孫權），結果畫面可用方向鍵改選。<br>
+        3. 地圖上按 <b>A</b> 進入城市指令：<b>徵兵</b>（100 金 → +1000 兵）、<b>開發</b>（100 金 → 防 +10）、<b>出征</b>（攻擊相鄰敵城）。<br>
+        4. 每執行一次城市指令或按 <b>START</b> 結束回合，AI 勢力會行動並結算收入。<br>
+        5. 佔領全部 8 城即<b>天下統一</b>；失去所有城池則<b>大勢已去</b>。<br>
+        <b>主公親征</b>：玩家攻擊力 +35%、戰損較低（1/3）、佔領後守軍加倍。
+      </div>
+    </div>
+  </div>
+
+  <div class="shots" aria-label="遊戲畫面預覽">
+    <img src="01_title.png" alt="標題畫面">
+    <img src="05_quiz.png" alt="英雄性格測驗">
+    <img src="07_map.png" alt="地圖畫面">
+    <img src="17_msg_win.png" alt="天下統一">
+  </div>
+</main>
+<footer>
+  原始碼 / 建置工具 / 驗證截圖：<a href="https://github.com/yl01inve/threecontry001">github.com/yl01inve/threecontry001</a>（<code>Gameboy</code> 分支）
+  · Game Boy 核心 <a href="https://github.com/torch2424/wasmBoy">WasmBoy</a> (GPL-3.0-or-later)
+  · 本頁為 GitHub Pages 線上 DEMO；ROM 為原創自製美術與程式之同人致敬作品，與原 NES 作品權利人無關。
+</footer>
+<script src="wasmboy.wasm.umd.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var canvasGb = document.getElementById('canvasGb');
+  var statusGb = document.getElementById('statusGb');
+  var logEl = document.getElementById('log');
+  var wrapGb = document.getElementById('wrapGb');
+
+  function log(text){ logEl.textContent = text; }
+
+  // --------------------------------------------------------------------
+  // Game Boy (WasmBoy)
+  // --------------------------------------------------------------------
+  var gbApi = null;
+  var gbLoaded = false, gbLoading = false, gbPaused = true;
+  var gbRom = null;
+  var gbSaveStateMem = null;
+  var gbHeld = {}, gbTimers = {};
+
+  // Game Boy 存檔狀態含 TypedArray/循環參照，用 IndexedDB 以 structured clone 保存。
+  function gbIdbOpen(){
+    return new Promise(function(resolve, reject){
+      if (!window.indexedDB){ reject(new Error('no indexedDB')); return; }
+      var req = indexedDB.open('threecontry001_demo', 1);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error || new Error('indexedDB open failed')); };
+    });
+  }
+  function gbSaveStateIdb(state){
+    return gbIdbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(state, 'gb_save');
+        tx.oncomplete = function(){ db.close(); resolve(); };
+        tx.onerror = function(){ db.close(); reject(tx.error || new Error('IndexedDB write failed')); };
+      });
+    });
+  }
+  function gbLoadStateIdb(){
+    return gbIdbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction('kv', 'readonly');
+        var req = tx.objectStore('kv').get('gb_save');
+        req.onsuccess = function(){ db.close(); resolve(req.result || null); };
+        req.onerror = function(){ db.close(); reject(req.error || new Error('IndexedDB read failed')); };
+      });
+    });
+  }
+
+  var GB_STATE_KEY = {
+    up:'UP', down:'DOWN', left:'LEFT', right:'RIGHT',
+    a:'A', b:'B', select:'SELECT', start:'START'
+  };
+  function gbPushInput(){
+    if (!gbApi || !gbLoaded) return;
+    var st = {UP:false, RIGHT:false, DOWN:false, LEFT:false, A:false, B:false, SELECT:false, START:false};
+    for (var k in GB_STATE_KEY){
+      if (gbHeld[k]) st[GB_STATE_KEY[k]] = true;
+    }
+    try { gbApi.setJoypadState(st); } catch(e){}
+  }
+  function gbDown(k){
+    if (!GB_STATE_KEY[k] || !gbLoaded) return;
+    if (gbTimers[k]){ clearTimeout(gbTimers[k]); gbTimers[k] = null; }
+    gbHeld[k] = true;
+    gbPushInput();
+  }
+  function gbUp(k){
+    if (!GB_STATE_KEY[k]) return;
+    if (gbTimers[k]) clearTimeout(gbTimers[k]);
+    // 保證按鍵至少維持 60ms，避免快速點擊落在兩個 emulator frame 之間
+    gbTimers[k] = setTimeout(function(){
+      gbTimers[k] = null; gbHeld[k] = false; gbPushInput();
+    }, 60);
+  }
+  function clearGbInput(){
+    for (var k in GB_STATE_KEY){
+      if (gbTimers[k]){ clearTimeout(gbTimers[k]); gbTimers[k] = null; }
+      gbHeld[k] = false;
+    }
+    gbPushInput();
+  }
+
+  function loadGbROM(){
+    if (gbLoading) return;
+    gbLoading = true;
+    gbLoaded = false; gbPaused = true;
+    statusGb.textContent = '下載 Game Boy ROM…';
+    var api = (window.WasmBoy && (window.WasmBoy.WasmBoy || window.WasmBoy));
+    if (!api){ statusGb.textContent = '模擬器載入失敗'; log('WasmBoy 未載入。'); gbLoading = false; return; }
+    gbApi = api;
+    fetch('threecontry001.gb', {cache:'no-store'}).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.arrayBuffer();
+    }).then(function(ab){
+      gbRom = new Uint8Array(ab);
+      statusGb.textContent = '啟動 Game Boy 模擬器…';
+      return gbApi.config({ isAudioEnabled: false, gameboyFrameRate: 60 }, canvasGb).then(function(){
+        return gbApi.loadROM(gbRom);
+      });
+    }).then(function(){
+      // 使用自己的鍵盤／虛擬按鈕／手把輸入；關閉 ResponsiveGamepad 預設監聽避免重複。
+      try { gbApi.disableDefaultJoypad(); } catch(e){}
+      gbLoaded = true; gbPaused = false;
+      gbPushInput();
+      log('Game Boy ROM ' + gbRom.length.toLocaleString() + ' bytes 載入完成（WasmBoy）。預設手動操作；按 SELECT 切換 CPU 自動演示。');
+      statusGb.textContent = '就緒 · 手動操作';
+      gbApi.play().then(function(){
+        try { gbApi.disableDefaultJoypad(); } catch(e){}
+      });
+      gbLoading = false;
+    }).catch(function(e){
+      gbLoading = false;
+      statusGb.textContent = '載入失敗';
+      log('無法載入 Game Boy ROM：' + e + '（請確認與 index.html 同目錄有 threecontry001.gb）');
+    });
+  }
+  function resumeGb(){
+    if (!gbLoaded){ if (!gbLoading) loadGbROM(); return; }
+    if (!gbPaused) return;
+    gbPaused = false;
+    try { gbApi.disableDefaultJoypad(); } catch(e){}
+    gbPushInput();
+    gbApi.play().then(function(){
+      try { gbApi.disableDefaultJoypad(); } catch(e){}
+    });
+  }
+  function pauseGb(){
+    if (!gbApi || !gbLoaded) return;
+    gbPaused = true;
+    clearGbInput();
+    try { gbApi.pause(); } catch(e){}
+  }
+  function resetGb(){
+    autoOn = false; updateAutoLabel();
+    if (!gbApi || !gbRom) { loadGbROM(); return; }
+    gbLoaded = false; gbPaused = true;
+    clearGbInput();
+    statusGb.textContent = '重新開始中…';
+    gbApi.pause().then(function(){
+      return gbApi.loadROM(gbRom);
+    }).then(function(){
+      try { gbApi.disableDefaultJoypad(); } catch(e){}
+      gbLoaded = true; gbPaused = false;
+      gbPushInput();
+      statusGb.textContent = '就緒 · 手動操作';
+      log('Game Boy ROM 重新載入完成（' + gbRom.length.toLocaleString() + ' bytes）。');
+      return gbApi.play();
+    }).then(function(){
+      try { gbApi.disableDefaultJoypad(); } catch(e){}
+    }).catch(function(e){
+      statusGb.textContent = '重新開始失敗';
+      log('Game Boy 重新開始失敗：' + e);
+    });
+  }
+
+  // --------------------------------------------------------------------
+  // 輸入（鍵盤 + 虛擬按鈕 + 實體手把）
+  // --------------------------------------------------------------------
+  var KEYMAP = {38:'up', 40:'down', 37:'left', 39:'right',
+    88:'a', 90:'b', 13:'start', 16:'select'};
+
+  window.addEventListener('keydown', function(e){
+    var k = KEYMAP[e.keyCode]; if (!k) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    gbDown(k);
+    resumeGb();
+  }, false);
+  window.addEventListener('keyup', function(e){
+    var k = KEYMAP[e.keyCode]; if (!k) return;
+    e.preventDefault();
+    gbUp(k);
+  }, false);
+
+  Array.prototype.forEach.call(document.querySelectorAll('#pads button[data-k]'), function(el){
+    var k = el.getAttribute('data-k');
+    function dn(e){ e.preventDefault(); gbDown(k); resumeGb(); }
+    function up(e){ e.preventDefault(); gbUp(k); }
+    el.addEventListener('touchstart', dn, {passive:false});
+    el.addEventListener('touchend', up, {passive:false});
+    el.addEventListener('touchcancel', up, {passive:false});
+    el.addEventListener('mousedown', dn);
+    el.addEventListener('mouseup', up);
+    el.addEventListener('mouseleave', up);
+  });
+
+  // 實體遊戲手把（標準 mapping）：A=確認 B=取消 START/SELECT + 方向鍵／左搖桿
+  var padPrev = {up:false, down:false, left:false, right:false, a:false, b:false, start:false, select:false};
+  var PAD_BTN = {0:'a', 1:'b', 3:'start', 8:'select', 9:'start', 12:'up', 13:'down', 14:'left', 15:'right'};
+  function pollGamepads(){
+    if (!gbLoaded || gbPaused) return;
+    var gps = (navigator.getGamepads) ? navigator.getGamepads() : [];
+    var st = {up:false, down:false, left:false, right:false, a:false, b:false, start:false, select:false};
+    for (var i = 0; i < gps.length; i++){
+      var gp = gps[i]; if (!gp || !gp.connected) continue;
+      var btns = gp.buttons || [];
+      for (var bi in PAD_BTN){
+        var b = btns[bi];
+        if (b && (b.pressed || b.value > 0.5)) st[PAD_BTN[bi]] = true;
+      }
+      var ax = gp.axes || [0, 0, 0, 0];
+      if (ax[0] < -0.5) st.left = true;
+      if (ax[0] >  0.5) st.right = true;
+      if (ax[1] < -0.5) st.up = true;
+      if (ax[1] >  0.5) st.down = true;
+      if (ax[2] < -0.5) st.left = true;
+      if (ax[2] >  0.5) st.right = true;
+      if (ax[3] < -0.5) st.up = true;
+      if (ax[3] >  0.5) st.down = true;
+    }
+    for (var k in st){
+      if (st[k] !== padPrev[k]){
+        if (st[k]) gbDown(k); else gbUp(k);
+        padPrev[k] = st[k];
+      }
+    }
+  }
+  setInterval(pollGamepads, 16);
+  window.addEventListener('gamepadconnected', function(e){
+    log('已連接遊戲手把：' + (e.gamepad && e.gamepad.id ? e.gamepad.id : '') + '（A 確認／B 取消／START 結束回合／SELECT 自動演示）');
+  });
+
+  // --------------------------------------------------------------------
+  // CPU 自動演示（SELECT）與其他按鈕
+  // --------------------------------------------------------------------
+  var autoOn = false;
+  var btnAuto = document.getElementById('btnAuto');
+  function updateAutoLabel(){
+    btnAuto.classList.toggle('on', autoOn);
+    btnAuto.textContent = 'CPU 自動演示：' + (autoOn ? '開' : '關');
+  }
+  btnAuto.addEventListener('click', function(){
+    autoOn = !autoOn;
+    updateAutoLabel();
+    gbDown('select');
+    setTimeout(function(){ gbUp('select'); }, 90);
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function(){
+    resetGb();
+  });
+  document.getElementById('btnFull').addEventListener('click', function(){
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (wrapGb.requestFullscreen) wrapGb.requestFullscreen();
+  });
+  document.getElementById('btnSave').addEventListener('click', function(){
+    if (!gbLoaded){ log('Game Boy 尚未就緒。'); return; }
+    gbApi.saveState().then(function(state){
+      return gbApi.play().then(function(){
+        gbSaveStateMem = state;
+        gbSaveStateIdb(state).then(function(){
+          log('Game Boy 已存檔。');
+        }).catch(function(){
+          log('Game Boy 已存檔（此瀏覽器不支援持久存檔，重新整理後失效）。');
+        });
+      });
+    }).catch(function(e){ log('Game Boy 存檔失敗：' + e); });
+  });
+  document.getElementById('btnLoad').addEventListener('click', function(){
+    if (!gbLoaded){ log('Game Boy 尚未就緒。'); return; }
+    function loadState(state){
+      gbApi.loadState(state).then(function(){
+        return gbApi.play();
+      }).then(function(){
+        log('Game Boy 已讀檔。');
+      }).catch(function(e){ log('Game Boy 讀檔失敗：' + e); });
+    }
+    if (gbSaveStateMem){ loadState(gbSaveStateMem); return; }
+    gbLoadStateIdb().then(function(state){
+      if (!state){ log('沒有 Game Boy 存檔。'); return; }
+      gbSaveStateMem = state;
+      loadState(state);
+    }).catch(function(){ log('沒有 Game Boy 存檔。'); });
+  });
+
+  // 狀態列 FPS
+  setInterval(function(){
+    if (gbLoaded && !gbPaused && gbApi){
+      var gbfps = 0;
+      try { gbfps = Math.round(gbApi.getFPS()); } catch(e){}
+      if (gbfps > 0) statusGb.textContent = 'FPS ' + gbfps + ' · Game Boy DMG';
+    }
+  }, 1000);
+
+  // 頁面切到背景時暫停，回來時繼續
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) pauseGb();
+    else resumeGb();
+  });
+
+  updateAutoLabel();
+  loadGbROM();
+})();
+</script>
+</body>
+</html>

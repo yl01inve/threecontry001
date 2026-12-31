@@ -1,0 +1,30 @@
+{
+ "rom": "threecontry001.gb",
+ "rom_bytes": 524288,
+ "frames_packed": 66,
+ "max_tiles_per_frame": 215,
+ "screens_verified": 317,
+ "exact_frames": 317,
+ "emulator_ticks": 12054,
+ "failures": [],
+ "elapsed_seconds": 3.13,
+ "shots": [
+  "title",
+  "menu",
+  "help",
+  "difficulty",
+  "quiz",
+  "result",
+  "map",
+  "map_nav",
+  "menucity",
+  "target",
+  "battle_win",
+  "msg_no_gold",
+  "msg_no_target",
+  "msg_lose",
+  "auto_map",
+  "auto_battle_win",
+  "msg_win"
+ ]
+}
